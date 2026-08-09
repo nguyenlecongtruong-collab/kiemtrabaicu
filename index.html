@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm tra từ vựng — Ôn tập Tuần 1, 2, 3 | Luyện thi Tiếng Anh cùng Thầy Trường</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --slate:#7F97C4; --slate-dark:#4A5F8A; --slate-darker:#33436B;
+    --gold:#D9A868; --gold-dark:#B9752E;
+    --tan:#F0C99B; --gray:#808080;
+    --bg:#FAF8F3; --card:#FFFFFF;
+    --ink:#2B3348; --ink-soft:#5B6478; --line:#E7E1D6;
+    --danger:#D9534F; --danger-bg:#FDEDEC;
+    --success:#3E9C6F; --success-bg:#EAFAF1;
+    --radius:16px; --shadow:0 4px 18px rgba(50,60,90,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  .brandbar{ background:var(--slate-darker); color:#fff; padding:10px 24px; display:flex; align-items:center; justify-content:space-between; font-family:'Baloo 2',sans-serif; font-weight:600; font-size:14px; }
+  .brandbar .tag{ background:var(--gold); color:#4A2E05; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+  .band{ height:6px; display:flex; }
+  .band div:nth-child(1){ flex:7; background:var(--tan); }
+  .band div:nth-child(2){ flex:3; background:var(--gold); }
+
+  .wrap{ max-width: 860px; margin:0 auto; padding: 26px 20px 100px; }
+
+  .timerbar{ position:sticky; top:0; z-index:50; background:rgba(250,248,243,0.93); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .timerbar .title{ font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--slate-darker); font-size:15px; }
+  .timerbar .title small{ display:block; font-family:'Inter'; font-weight:500; color:var(--ink-soft); font-size:12px; margin-top:2px; }
+  .timer{ display:flex; align-items:center; gap:10px; }
+  .ring-wrap{ position:relative; width:56px; height:56px; }
+  .ring-wrap svg{ transform:rotate(-90deg); width:56px; height:56px; }
+  .ring-bg{ fill:none; stroke:#E7E1D6; stroke-width:6; }
+  .ring-fg{ fill:none; stroke:var(--gold); stroke-width:6; stroke-linecap:round; transition:stroke-dashoffset 1s linear, stroke .4s; }
+  .timenum{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:22px; color:var(--slate-darker); min-width:66px; font-variant-numeric:tabular-nums; }
+  .timenum.warn{ color:var(--danger); }
+  .progresswrap{ flex:1; max-width:220px; }
+  .progresstrack{ height:8px; border-radius:999px; background:#EDE7DA; overflow:hidden; }
+  .progressfill{ height:100%; background:linear-gradient(90deg,var(--slate),var(--gold)); width:0%; transition:width .3s; }
+
+  .start-hero{ background:linear-gradient(160deg,var(--slate) 0%, var(--slate-darker) 100%); border-radius:22px; color:#fff; padding:40px 32px; margin:26px 0 30px; text-align:center; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+  .start-hero::after{ content:""; position:absolute; right:-40px; top:-40px; width:180px; height:180px; background:radial-gradient(circle, rgba(217,168,104,0.35), transparent 70%); }
+  .start-hero h1{ font-family:'Baloo 2',sans-serif; font-size:clamp(22px,3.6vw,30px); margin:0 0 10px; font-weight:800; }
+  .start-meta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:26px; }
+  .start-meta span{ background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.25); padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+  .btn{ font-family:'Baloo 2',sans-serif; border:none; cursor:pointer; font-weight:700; font-size:16px; padding:14px 34px; border-radius:14px; transition:transform .15s, box-shadow .15s, background .2s; }
+  .btn:active{ transform:translateY(1px) scale(.99); }
+  .btn-primary{ background:var(--gold); color:#4A2E05; box-shadow:0 6px 0 var(--gold-dark); }
+  .btn-primary:hover{ filter:brightness(1.04); }
+  .btn-primary:active{ box-shadow:0 3px 0 var(--gold-dark); }
+  .btn-outline{ background:transparent; border:2px solid var(--slate); color:var(--slate-darker); }
+  .btn-outline:hover{ background:rgba(127,151,196,0.08); }
+
+  #quiz-screen, #result-screen{ display:none; }
+
+  .part-banner{
+    background:var(--slate); color:#fff; border-radius:12px; padding:12px 18px;
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:16px;
+    margin:30px 0 10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;
+  }
+  .part-banner .pts{ font-size:12px; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px; font-weight:600;}
+  .part-instruction{ font-size:13.5px; color:var(--ink-soft); font-style:italic; margin:0 0 18px; }
+
+  /* ===== MATCHING (Phần 1) ===== */
+  .match-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:10px; }
+  .match-col-label{ font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--slate-darker); font-size:13.5px; margin-bottom:8px; text-transform:uppercase; letter-spacing:.03em; }
+  .match-col{ display:flex; flex-direction:column; gap:9px; }
+  .match-card{
+    border:1.5px solid var(--line); border-radius:11px; padding:10px 12px;
+    cursor:pointer; background:var(--card); transition:border-color .15s, background .15s, transform .1s;
+    font-size:13.5px; display:flex; align-items:center; gap:8px; box-shadow:var(--shadow);
+  }
+  .match-card:hover{ border-color:var(--slate); }
+  .match-card .m-badge{
+    flex:none; width:22px; height:22px; border-radius:7px; border:1.5px solid var(--gray);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:11px; color:var(--ink-soft);
+  }
+  .match-card .m-link{ margin-left:auto; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:12px; color:var(--gold-dark); display:none; }
+  .match-card.selected{ border-color:var(--slate); background:#EEF1F8; box-shadow:0 0 0 2px rgba(127,151,196,0.35); }
+  .match-card.paired{ border-color:var(--gold); background:#FCF3E3; }
+  .match-card.paired .m-badge{ background:var(--gold); border-color:var(--gold); color:#4A2E05; }
+  .match-card.paired .m-link{ display:inline; }
+  .match-card.correct{ border-color:var(--success); background:var(--success-bg); }
+  .match-card.correct .m-badge{ background:var(--success); border-color:var(--success); color:#fff; }
+  .match-card.wrong{ border-color:var(--danger); background:var(--danger-bg); }
+  .match-card.wrong .m-badge{ background:var(--danger); border-color:var(--danger); color:#fff; }
+  .match-hint{ font-size:12px; color:var(--ink-soft); margin:8px 0 22px; text-align:center; }
+  @media (max-width:560px){ .match-grid{ grid-template-columns:1fr; } }
+
+  /* ===== MCQ (Phần 2) ===== */
+  .qcard{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px; box-shadow:var(--shadow); scroll-margin-top:90px; }
+  .qhead{ display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; }
+  .qnum{ flex:none; width:30px; height:30px; border-radius:9px; background:var(--slate); color:#fff; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .qtext{ font-size:14.5px; line-height:1.55; font-weight:600; color:var(--ink); padding-top:3px; }
+  .options{ display:grid; gap:8px; margin-left:42px; }
+  .opt{ display:flex; align-items:center; gap:10px; border:1.5px solid var(--line); border-radius:11px; padding:9px 13px; cursor:pointer; background:#FDFCFA; transition:border-color .15s, background .15s; font-size:14px; }
+  .opt:hover{ border-color:var(--slate); background:#F4F6FB; }
+  .opt .badge{ flex:none; width:23px; height:23px; border-radius:7px; border:1.5px solid var(--gray); display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:11.5px; color:var(--ink-soft); }
+  .opt.selected{ border-color:var(--slate); background:#EEF1F8; }
+  .opt.selected .badge{ background:var(--slate); border-color:var(--slate); color:#fff; }
+  .opt.correct{ border-color:var(--success); background:var(--success-bg); }
+  .opt.correct .badge{ background:var(--success); border-color:var(--success); color:#fff; }
+  .opt.wrong{ border-color:var(--danger); background:var(--danger-bg); }
+  .opt.wrong .badge{ background:var(--danger); border-color:var(--danger); color:#fff; }
+  .explain{ margin:10px 0 0 42px; background:#F7F4EC; border-left:3px solid var(--gold); padding:8px 12px; font-size:12.5px; border-radius:0 8px 8px 0; color:var(--ink-soft); display:none; }
+
+  .submitbar{ position:sticky; bottom:0; z-index:40; background:rgba(250,248,243,0.95); backdrop-filter:blur(6px); border-top:1px solid var(--line); padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; margin:20px -20px 0; }
+  .submitbar .hint{ font-size:12px; color:var(--ink-soft); }
+
+  .result-hero{ text-align:center; background:var(--card); border-radius:22px; box-shadow:var(--shadow); padding:34px 24px 28px; margin:26px 0 24px; border:1px solid var(--line); }
+  .score-ring-wrap{ position:relative; width:150px; height:150px; margin:0 auto 14px; }
+  .score-ring-wrap svg{ transform:rotate(-90deg); width:150px; height:150px; }
+  .score-ring-bg{ fill:none; stroke:#EDE7DA; stroke-width:12; }
+  .score-ring-fg{ fill:none; stroke:var(--slate); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); }
+  .score-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .score-center .num{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:30px; color:var(--slate-darker); }
+  .score-center .den{ font-size:11px; color:var(--ink-soft); font-weight:600; }
+  .result-hero h2{ font-family:'Baloo 2',sans-serif; margin:6px 0 4px; font-size:20px; }
+  .result-hero p{ color:var(--ink-soft); font-size:13.5px; margin:0 0 16px; }
+  .result-stats{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .stat{ border-radius:12px; padding:9px 15px; font-size:12.5px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:80px; }
+  .stat.correct{ background:var(--success-bg); color:var(--success); }
+  .stat.wrong{ background:var(--danger-bg); color:var(--danger); }
+  .stat.time{ background:#EEF1F8; color:var(--slate-darker); }
+  .stat span.big{ font-family:'Baloo 2',sans-serif; font-size:18px; }
+
+  .review-title{ font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--slate-darker); margin:30px 0 12px; font-size:16px; }
+  .toolbar-bottom{ display:flex; justify-content:center; gap:12px; margin-top:26px; }
+  footer{ text-align:center; font-size:12px; color:var(--ink-soft); margin-top:36px; opacity:.8; }
+
+  @media (max-width:560px){
+    .options,.explain{ margin-left:0; }
+    .qtext{ font-size:14px; }
+    .timerbar{ flex-wrap:wrap; }
+    .progresswrap{ order:3; max-width:none; width:100%; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+  <div class="brandbar">
+    <div>LUYỆN THI TIẾNG ANH CÙNG THẦY TRƯỜNG</div>
+    <div class="tag">LỚP 6</div>
+  </div>
+  <div class="band"><div></div><div></div></div>
+
+  <div class="timerbar" id="timerbar" style="display:none;">
+    <div class="title">Kiểm tra từ vựng <small id="qcount-label">0/25 câu đã trả lời</small></div>
+    <div class="progresswrap"><div class="progresstrack"><div class="progressfill" id="progressfill"></div></div></div>
+    <div class="timer">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 56 56">
+          <circle class="ring-bg" cx="28" cy="28" r="24"></circle>
+          <circle class="ring-fg" id="ringfg" cx="28" cy="28" r="24"></circle>
+        </svg>
+      </div>
+      <div class="timenum" id="timenum">20:00</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <div id="start-screen">
+      <div class="start-hero">
+        <h1>Kiểm Tra Từ Vựng — Ôn Tập Tuần 1, 2, 3</h1>
+        <div class="start-meta">
+          <span>📋 2 phần: Nối từ — Trắc nghiệm</span>
+          <span>⏱️ 20 phút</span>
+          <span>🎯 25 câu</span>
+        </div>
+        <button class="btn btn-primary" onclick="startQuiz()">Bắt đầu làm bài</button>
+      </div>
+      <p style="text-align:center;color:var(--ink-soft);font-size:13px;">
+        Đồng hồ bắt đầu đếm ngược ngay khi bạn nhấn "Bắt đầu làm bài". Hết giờ, bài sẽ tự động nộp.
+      </p>
+    </div>
+
+    <div id="quiz-screen">
+      <div class="part-banner"><span>PHẦN 1 — NỐI TỪ VỚI NGHĨA TIẾNG VIỆT</span><span class="pts">10 câu</span></div>
+      <p class="part-instruction">Click chọn 1 từ/cụm từ ở Cột A, sau đó click nghĩa tương ứng ở Cột B để nối. Click lại vào từ đã nối nếu muốn đổi.</p>
+      <div class="match-grid">
+        <div class="match-col">
+          <div class="match-col-label">Cột A</div>
+          <div id="col-a"></div>
+        </div>
+        <div class="match-col">
+          <div class="match-col-label">Cột B</div>
+          <div id="col-b"></div>
+        </div>
+      </div>
+      <div class="match-hint" id="matchHint">Đã nối: 0/10</div>
+
+      <div class="part-banner"><span>PHẦN 2 — TRẮC NGHIỆM TỪ VỰNG TRONG NGỮ CẢNH</span><span class="pts">15 câu</span></div>
+      <div id="mcq-container"></div>
+
+      <div class="submitbar">
+        <div class="hint" id="hintText">Hãy hoàn thành cả 2 phần trước khi nộp bài nhé!</div>
+        <button class="btn btn-primary" onclick="submitQuiz(false)">Nộp bài</button>
+      </div>
+    </div>
+
+    <div id="result-screen">
+      <div class="result-hero">
+        <div class="score-ring-wrap">
+          <svg viewBox="0 0 150 150">
+            <circle class="score-ring-bg" cx="75" cy="75" r="63"></circle>
+            <circle class="score-ring-fg" id="scoreringfg" cx="75" cy="75" r="63"></circle>
+          </svg>
+          <div class="score-center"><div class="num" id="scoreNum">0</div><div class="den">/ 25 câu đúng</div></div>
+        </div>
+        <h2 id="resultTitle">Hoàn thành bài kiểm tra!</h2>
+        <p id="resultSub">Xem lại chi tiết bên dưới để ôn tập nhé.</p>
+        <div class="result-stats">
+          <div class="stat correct"><span class="big" id="statP1">0/10</span>Phần 1 (Nối từ)</div>
+          <div class="stat correct"><span class="big" id="statP2">0/15</span>Phần 2 (Trắc nghiệm)</div>
+          <div class="stat time"><span class="big" id="statTime">00:00</span>Thời gian dùng</div>
+        </div>
+      </div>
+
+      <div class="review-title">📝 Xem lại Phần 1 — Nối từ</div>
+      <div id="review-p1"></div>
+
+      <div class="review-title">📝 Xem lại Phần 2 — Trắc nghiệm</div>
+      <div id="review-p2"></div>
+
+      <div class="toolbar-bottom"><button class="btn btn-outline" onclick="restartQuiz()">Làm lại từ đầu</button></div>
+    </div>
+
+    <footer>PRACTICE MAKES PERFECT ✦ ENGLISH — Thầy Trường</footer>
+  </div>
+
+<script>
+// ===================== DỮ LIỆU PHẦN 1: NỐI TỪ =====================
+const TERMS = [
+  "take care of somebody", "work part-time", "have a day off", "water the plants", "be in a rush",
+  "as busy as a bee", "well-built", "have a good sense of humour", "as thin as a rake", "be in a good mood",
+];
+// đáp án đúng: chỉ số term (0-based) -> chữ cái định nghĩa đúng
+const TERM_CORRECT = ["e","g","h","a","i","c","f","d","b","j"];
+const DEFS = [
+  { letter:"a", text:"tưới cây" },
+  { letter:"b", text:"gầy như que củi" },
+  { letter:"c", text:"bận rộn như con ong" },
+  { letter:"d", text:"có khiếu hài hước" },
+  { letter:"e", text:"chăm sóc ai" },
+  { letter:"f", text:"vạm vỡ, cân đối" },
+  { letter:"g", text:"làm việc bán thời gian" },
+  { letter:"h", text:"được nghỉ một ngày" },
+  { letter:"i", text:"đang vội" },
+  { letter:"j", text:"đang có tâm trạng tốt" },
+];
+
+// ===================== DỮ LIỆU PHẦN 2: TRẮC NGHIỆM =====================
+const MCQ = [
+  { q:"Bao has no brothers or sisters — he grew up as _______.", opts:["an only child","a big family","a close family"], correct:0,
+    explain:"an only child = con một." },
+  { q:"Ms. Lan cuts and styles customers' hair every day at her small salon in town. She works as a _______.", opts:["secretary","hairdresser","farmer"], correct:1,
+    explain:"hairdresser = thợ làm tóc." },
+  { q:"Everyone says Duc has the same laugh and the same walk as his grandfather — he really _______ him.", opts:["earns money from","gets on well with","takes after"], correct:2,
+    explain:"take after somebody = giống ai (ngoại hình/tính cách)." },
+  { q:"Both Trang's mother and grandmother are talented painters, and Trang is showing the same skill. People say artistic talent _______.", opts:["is a big family","runs in the family","takes a day off"], correct:1,
+    explain:"run in the family = có tính di truyền trong gia đình." },
+  { q:"\"_______?\" — \"I work at the hospital. I'm a nurse.\"", opts:["What do you do for a living","What are you doing right now","What do you look like"], correct:0,
+    explain:"What do you do for a living? = Bạn làm nghề gì?" },
+  { q:"After the birthday dinner, Ha stayed in the kitchen with a sponge and soap. She was _______.", opts:["taking a shower","doing some exercise","doing the washing-up"], correct:2,
+    explain:"do the washing-up = rửa bát." },
+  { q:"It's already midnight and Quang can barely keep his eyes open. He says, \"I'm going to _______.\"", opts:["hit the sack","catch the bus","make the most of my time"], correct:0,
+    explain:"hit the sack = đi ngủ (thân mật)." },
+  { q:"Vy left home ten minutes early this morning because she wanted to _______ the 7:30 bus.", opts:["lose","hit","catch"], correct:2,
+    explain:"catch the bus = kịp bắt xe buýt." },
+  { q:"During the short summer holiday, Phong tries to read, travel, and see friends. He plans his days carefully because he wants to _______.", opts:["lose track of time","make the most of his time","fall behind schedule"], correct:1,
+    explain:"make the most of your time = tận dụng tối đa thời gian." },
+  { q:"\"_______\" — \"I'm going to my cousin's birthday party.\"", opts:["What do you do every weekend","What are you doing this weekend","Are you busy right now"], correct:1,
+    explain:"What are you doing this weekend? — hỏi kế hoạch cuối tuần." },
+  { q:"At the new school, Yen hides behind her mother and doesn't want to talk to anyone. She seems very _______.", opts:["shy","confident","talkative"], correct:0,
+    explain:"shy = nhút nhát." },
+  { q:"Whenever a neighbour is in trouble, Mr. Khoi is always the first to help, even without being asked. Everyone agrees that he _______.", opts:["is in a good mood","looks like his father","has a heart of gold"], correct:2,
+    explain:"have a heart of gold = có tấm lòng nhân hậu." },
+  { q:"\"_______\" — \"He's quiet, but very kind and hard-working.\"", opts:["What does he look like","What's he like","Is he confident"], correct:1,
+    explain:"What's he like? = hỏi về TÍNH CÁCH." },
+  { q:"Chi and her older sister have the same round face and the same dimples. Everyone in the family says they _______ each other.", opts:["take care of","get on well with","look like"], correct:2,
+    explain:"look like somebody = trông giống ai (ngoại hình)." },
+  { q:"Every year, Mr. Tan donates part of his salary to help poor children go to school. His neighbours say he's very _______.", opts:["generous","serious","patient"], correct:0,
+    explain:"generous = hào phóng." },
+];
+const letters = ["A","B","C"];
+
+// ===================== STATE =====================
+let pairs = {};        // termIndex -> defLetter
+let selectedTerm = null;
+let userAnswersMCQ = {}; // qIndex -> optionIndex
+let submitted = false;
+let totalTime = 20*60;
+let timeLeft = totalTime;
+let timerInterval = null;
+
+// ===================== RENDER PHẦN 1 =====================
+const colA = document.getElementById('col-a');
+const colB = document.getElementById('col-b');
+
+TERMS.forEach((t, i) => {
+  const card = document.createElement('div');
+  card.className = 'match-card';
+  card.id = 'term-' + i;
+  card.innerHTML = `<span class="m-badge">${i+1}</span><span>${t}</span><span class="m-link" id="term-link-${i}"></span>`;
+  card.addEventListener('click', () => selectTerm(i));
+  colA.appendChild(card);
+});
+DEFS.forEach((d) => {
+  const card = document.createElement('div');
+  card.className = 'match-card';
+  card.id = 'def-' + d.letter;
+  card.innerHTML = `<span class="m-badge">${d.letter}</span><span>${d.text}</span><span class="m-link" id="def-link-${d.letter}"></span>`;
+  card.addEventListener('click', () => selectDef(d.letter));
+  colB.appendChild(card);
+});
+
+function selectTerm(i){
+  if(submitted) return;
+  if(selectedTerm === i){ selectedTerm = null; document.getElementById('term-'+i).classList.remove('selected'); return; }
+  Array.from(document.querySelectorAll('.match-card.selected')).forEach(el => el.classList.remove('selected'));
+  selectedTerm = i;
+  document.getElementById('term-'+i).classList.add('selected');
+}
+
+function selectDef(letter){
+  if(submitted) return;
+  if(selectedTerm === null) return;
+  // Nếu định nghĩa này đã được nối với 1 từ khác, hủy nối cũ
+  Object.keys(pairs).forEach(k => { if(pairs[k] === letter) unpair(parseInt(k)); });
+  // Nếu term đang chọn đã có cặp cũ, hủy trước
+  if(pairs[selectedTerm] !== undefined) unpair(selectedTerm);
+
+  pairs[selectedTerm] = letter;
+  const termEl = document.getElementById('term-' + selectedTerm);
+  const defEl = document.getElementById('def-' + letter);
+  termEl.classList.remove('selected'); termEl.classList.add('paired');
+  defEl.classList.add('paired');
+  document.getElementById('term-link-' + selectedTerm).textContent = '→ ' + letter;
+  document.getElementById('def-link-' + letter).textContent = '← ' + (selectedTerm + 1);
+  selectedTerm = null;
+  updateMatchHint();
+  updateProgress();
+}
+
+function unpair(termIndex){
+  const oldLetter = pairs[termIndex];
+  if(oldLetter === undefined) return;
+  delete pairs[termIndex];
+  document.getElementById('term-' + termIndex).classList.remove('paired');
+  document.getElementById('term-link-' + termIndex).textContent = '';
+  document.getElementById('def-' + oldLetter).classList.remove('paired');
+  document.getElementById('def-link-' + oldLetter).textContent = '';
+}
+
+function updateMatchHint(){
+  document.getElementById('matchHint').textContent = `Đã nối: ${Object.keys(pairs).length}/10`;
+}
+
+// ===================== RENDER PHẦN 2 =====================
+const mcqContainer = document.getElementById('mcq-container');
+MCQ.forEach((item, qi) => {
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.id = 'q-' + qi;
+  const head = document.createElement('div');
+  head.className = 'qhead';
+  head.innerHTML = `<div class="qnum">${qi+1}</div><div class="qtext">${item.q}</div>`;
+  card.appendChild(head);
+  const optsWrap = document.createElement('div');
+  optsWrap.className = 'options';
+  item.opts.forEach((optText, oi) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.id = `opt-${qi}-${oi}`;
+    label.innerHTML = `<span class="badge">${letters[oi]}</span><span>${optText}</span>`;
+    label.addEventListener('click', () => selectMCQ(qi, oi));
+    optsWrap.appendChild(label);
+  });
+  card.appendChild(optsWrap);
+  const explain = document.createElement('div');
+  explain.className = 'explain';
+  explain.id = 'explain-' + qi;
+  explain.innerHTML = `<strong>Giải thích:</strong> ${item.explain}`;
+  card.appendChild(explain);
+  mcqContainer.appendChild(card);
+});
+
+function selectMCQ(qi, oi){
+  if(submitted) return;
+  userAnswersMCQ[qi] = oi;
+  Array.from(document.querySelectorAll(`#q-${qi} .opt`)).forEach(el => el.classList.remove('selected'));
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  updateProgress();
+}
+
+function answeredCount(){
+  return Object.keys(pairs).length + Object.keys(userAnswersMCQ).length;
+}
+function updateProgress(){
+  const answered = answeredCount();
+  document.getElementById('qcount-label').textContent = `${answered}/25 câu đã trả lời`;
+  document.getElementById('progressfill').style.width = (answered/25*100) + '%';
+}
+
+// ===================== TIMER =====================
+const RING_CIRC = 2 * Math.PI * 24;
+function updateRing(){
+  const ring = document.getElementById('ringfg');
+  const fraction = timeLeft / totalTime;
+  ring.style.strokeDasharray = RING_CIRC;
+  ring.style.strokeDashoffset = RING_CIRC * (1 - fraction);
+  if(timeLeft <= 60) ring.style.stroke = 'var(--danger)';
+  else if(timeLeft <= 180) ring.style.stroke = '#E08E3C';
+  else ring.style.stroke = 'var(--gold)';
+}
+function pad2(n){ n = Math.floor(n); return (n < 10 ? '0' : '') + n; }
+function formatTime(sec){
+  const m = pad2(sec/60);
+  const s = pad2(sec%60);
+  return `${m}:${s}`;
+}
+function tick(){
+  timeLeft--;
+  const numEl = document.getElementById('timenum');
+  numEl.textContent = formatTime(Math.max(timeLeft,0));
+  numEl.classList.toggle('warn', timeLeft <= 60);
+  updateRing();
+  if(timeLeft <= 0){ clearInterval(timerInterval); submitQuiz(true); }
+}
+
+// ===================== START / SUBMIT / RESTART =====================
+function startQuiz(){
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('timerbar').style.display = 'flex';
+  updateRing();
+  updateProgress();
+  timerInterval = setInterval(tick, 1000);
+}
+
+function submitQuiz(auto){
+  if(submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  const unanswered = 25 - answeredCount();
+  if(!auto && unanswered > 0){
+    const ok = confirm(`Bạn còn ${unanswered} câu chưa trả lời. Vẫn muốn nộp bài chứ?`);
+    if(!ok){ submitted = false; timerInterval = setInterval(tick,1000); return; }
+  }
+
+  // Chấm Phần 1
+  let p1Correct = 0;
+  TERMS.forEach((t, i) => {
+    const chosen = pairs[i];
+    const correctLetter = TERM_CORRECT[i];
+    const termEl = document.getElementById('term-' + i);
+    const isCorrect = chosen === correctLetter;
+    if(isCorrect) p1Correct++;
+    termEl.classList.remove('paired','selected');
+    termEl.classList.add(isCorrect ? 'correct' : 'wrong');
+    document.getElementById('term-link-' + i).textContent = chosen ? ('→ ' + chosen) : '(chưa nối)';
+  });
+  DEFS.forEach(d => {
+    const el = document.getElementById('def-' + d.letter);
+    el.classList.remove('paired');
+    const pairedTerm = Object.keys(pairs).find(k => pairs[k] === d.letter);
+    const isUsedCorrectly = pairedTerm !== undefined && TERM_CORRECT[pairedTerm] === d.letter;
+    const cls = isUsedCorrectly ? 'correct' : (pairedTerm !== undefined ? 'wrong' : '');
+    if(cls) el.classList.add(cls);
+  });
+
+  // Chấm Phần 2
+  let p2Correct = 0;
+  MCQ.forEach((item, qi) => {
+    const chosen = userAnswersMCQ[qi];
+    if(chosen === item.correct){ p2Correct++; document.getElementById(`opt-${qi}-${item.correct}`).classList.add('correct'); }
+    else{
+      document.getElementById(`opt-${qi}-${item.correct}`).classList.add('correct');
+      if(chosen !== undefined) document.getElementById(`opt-${qi}-${chosen}`).classList.add('wrong');
+    }
+    document.getElementById('explain-' + qi).style.display = 'block';
+  });
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('timerbar').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const totalCorrect = p1Correct + p2Correct;
+  const timeUsed = totalTime - timeLeft;
+  document.getElementById('statP1').textContent = p1Correct + '/10';
+  document.getElementById('statP2').textContent = p2Correct + '/15';
+  document.getElementById('statTime').textContent = formatTime(timeUsed);
+  document.getElementById('scoreNum').textContent = totalCorrect;
+
+  const circ = 2 * Math.PI * 63;
+  const ring = document.getElementById('scoreringfg');
+  ring.style.strokeDasharray = circ;
+  const frac = totalCorrect / 25;
+  requestAnimationFrame(() => {
+    ring.style.strokeDashoffset = circ * (1 - frac);
+    ring.style.stroke = frac >= 0.8 ? 'var(--success)' : (frac >= 0.5 ? 'var(--gold)' : 'var(--danger)');
+  });
+
+  const title = document.getElementById('resultTitle');
+  const sub = document.getElementById('resultSub');
+  title.textContent = auto ? "Hết giờ! Bài đã được tự động nộp." : "Hoàn thành bài kiểm tra!";
+  if(frac >= 0.9) sub.textContent = "Xuất sắc! Từ vựng 3 tuần đã rất vững 🎉";
+  else if(frac >= 0.7) sub.textContent = "Khá tốt! Xem lại một vài từ còn sai bên dưới nhé.";
+  else sub.textContent = "Cần ôn lại từ vựng của 3 tuần trước khi học tiếp Tuần 4.";
+
+  buildReview();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildReview(){
+  const rp1 = document.getElementById('review-p1');
+  rp1.innerHTML = '';
+  TERMS.forEach((t, i) => {
+    const chosen = pairs[i];
+    const correctLetter = TERM_CORRECT[i];
+    const isCorrect = chosen === correctLetter;
+    const correctDef = DEFS.find(d => d.letter === correctLetter).text;
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML = `
+      <div class="qhead">
+        <div class="qnum" style="background:${isCorrect ? 'var(--success)' : 'var(--danger)'}">${isCorrect ? '✓' : '✕'}</div>
+        <div class="qtext">${i+1}. ${t}</div>
+      </div>
+      <div style="margin-left:42px;font-size:13.5px;">
+        <div>Đáp án đúng: <strong>${correctLetter}. ${correctDef}</strong></div>
+        ${!isCorrect ? `<div style="color:var(--danger);margin-top:3px;">Bạn chọn: ${chosen ? chosen + '. ' + DEFS.find(d=>d.letter===chosen).text : '(chưa nối)'}</div>` : ''}
+      </div>`;
+    rp1.appendChild(card);
+  });
+
+  const rp2 = document.getElementById('review-p2');
+  rp2.innerHTML = '';
+  MCQ.forEach((item, qi) => {
+    const chosen = userAnswersMCQ[qi];
+    const isCorrect = chosen === item.correct;
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML = `
+      <div class="qhead">
+        <div class="qnum" style="background:${isCorrect ? 'var(--success)' : 'var(--danger)'}">${qi+1}</div>
+        <div class="qtext">${item.q}</div>
+      </div>
+      <div class="options">
+        ${item.opts.map((o,oi) => {
+          let cls = 'opt';
+          if(oi === item.correct) cls += ' correct'; else if(oi === chosen) cls += ' wrong';
+          return `<div class="${cls}"><span class="badge">${letters[oi]}</span><span>${o}</span></div>`;
+        }).join('')}
+      </div>
+      <div class="explain" style="display:block;"><strong>Giải thích:</strong> ${item.explain}</div>`;
+    rp2.appendChild(card);
+  });
+}
+
+function restartQuiz(){
+  pairs = {}; selectedTerm = null; userAnswersMCQ = {}; submitted = false; timeLeft = totalTime;
+  Array.from(document.querySelectorAll('.match-card')).forEach(el => { el.classList.remove('selected','paired','correct','wrong'); });
+  Array.from(document.querySelectorAll('.m-link')).forEach(el => el.textContent = '');
+  Array.from(document.querySelectorAll('.opt')).forEach(el => el.classList.remove('selected','correct','wrong'));
+  Array.from(document.querySelectorAll('.explain')).forEach(el => el.style.display = 'none');
+  document.getElementById('timenum').textContent = formatTime(timeLeft);
+  document.getElementById('timenum').classList.remove('warn');
+  updateMatchHint();
+  updateProgress();
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
